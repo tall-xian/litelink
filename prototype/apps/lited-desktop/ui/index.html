@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>轻联 LiteLink</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ============ 侧边栏 ============ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">轻</div>
+        <div class="brand-text">
+          <strong>轻联 LiteLink</strong>
+          <span id="brandSub">桌面客户端</span>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="workbench">
+          <span class="ico">◎</span><span>工作台</span>
+        </button>
+        <button class="nav-item" data-view="devices">
+          <span class="ico">▤</span><span>设备</span>
+        </button>
+        <button class="nav-item" data-view="session">
+          <span class="ico">▶</span><span>会话</span><span class="live-dot" id="navLiveDot" hidden></span>
+        </button>
+        <button class="nav-item" data-view="files">
+          <span class="ico">⇅</span><span>文件</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="ico">⚙</span><span>设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="conn-state" id="connState">
+          <span class="dot"></span><span id="connStateText">未连接</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ 主区域 ============ -->
+    <main class="main">
+      <header class="topbar">
+        <h1 id="viewTitle">工作台</h1>
+        <div class="topbar-right">
+          <span class="badge link-badge direct" id="linkBadge">直连</span>
+          <span class="badge quality-badge" id="qualityBadge">—</span>
+        </div>
+      </header>
+
+      <div class="views" id="views">
+        <!-- 工作台 -->
+        <section class="view active" id="view-workbench">
+          <div class="grid-2">
+            <div class="card">
+              <h2>本机设备<button class="btn ghost tiny" id="btnRefreshPw" style="float:right">刷新密码</button></h2>
+              <p class="muted">在另一台设备上输入下方连接码与临时密码，即可远控本机。</p>
+              <div class="code-display" id="selfCode">—</div>
+              <div class="field-row">
+                <div class="field">
+                  <label>临时密码</label>
+                  <div class="password" id="selfPassword">------</div>
+                </div>
+              </div>
+              <div class="meta" id="selfMeta"></div>
+            </div>
+
+            <div class="card">
+              <h2>发起远控连接</h2>
+              <div class="field">
+                <label>连接码</label>
+                <input id="inputCode" inputmode="numeric" placeholder="123 456 789" maxlength="11" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label>密码</label>
+                <input id="inputPassword" placeholder="临时密码" maxlength="12" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label>画质模式</label>
+                <div class="segmented" data-group="quality">
+                  <button data-value="auto" class="active">自动</button>
+                  <button data-value="clear">清晰</button>
+                  <button data-value="smooth">流畅</button>
+                </div>
+              </div>
+              <button class="btn primary block" id="btnConnect">连接本机（自连演示）</button>
+              <div class="hint" id="connectHint">
+                点击"连接本机"可直接以本机连接码建立会话，画面来自本机真实屏幕采集。
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 设备 -->
+        <section class="view" id="view-devices">
+          <div class="section-head">
+            <h2>我的设备</h2>
+            <button class="btn ghost" id="btnReloadDevices">刷新</button>
+          </div>
+          <div class="device-grid" id="deviceGrid"></div>
+        </section>
+
+        <!-- 会话 -->
+        <section class="view" id="view-session">
+          <div class="session-layout">
+            <div class="stage">
+              <div class="stage-canvas" id="stageCanvas">
+                <img id="frameImg" alt="远端画面" />
+                <div class="stage-placeholder" id="stagePlaceholder">
+                  <div class="big">未建立会话</div>
+                  <div class="muted">在工作台输入连接码与密码后开始</div>
+                </div>
+                <div class="stage-corner" id="stageCorner" hidden></div>
+              </div>
+              <div class="stepper" id="stepper"></div>
+            </div>
+
+            <aside class="inspector">
+              <div class="card">
+                <h3>链路</h3>
+                <div class="kv" id="linkDetail"><span class="muted">—</span></div>
+              </div>
+
+              <div class="card">
+                <h3>实时统计</h3>
+                <div class="stats" id="statsPanel">
+                  <div class="muted">—</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>画质</h3>
+                <div class="segmented" data-group="quality-session">
+                  <button data-value="auto" class="active">自动</button>
+                  <button data-value="clear">清晰</button>
+                  <button data-value="smooth">流畅</button>
+                </div>
+                <div class="reason" id="qualityReason">—</div>
+              </div>
+
+              <div class="card">
+                <h3>权限</h3>
+                <div class="perm-list" id="permList"></div>
+              </div>
+
+              <div class="card">
+                <h3>网络模拟</h3>
+                <div class="field compact">
+                  <label>丢包 <span id="lossVal">0%</span></label>
+                  <input type="range" id="simLoss" min="0" max="30" value="0" />
+                </div>
+                <div class="field compact">
+                  <label>额外延迟 <span id="latVal">0ms</span></label>
+                  <input type="range" id="simLatency" min="0" max="300" step="10" value="0" />
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="simRelay" />
+                  <span>强制走中继</span>
+                </label>
+                <button class="btn ghost block" id="btnSimReset">恢复默认网络</button>
+              </div>
+
+              <div class="card">
+                <div class="row">
+                  <button class="btn ghost" id="btnReconnect">重连</button>
+                  <button class="btn danger" id="btnDisconnect">断开</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 文件 -->
+        <section class="view" id="view-files">
+          <div class="card">
+            <h2>文件传输</h2>
+            <p class="muted">会话建立后，且"文件传输"权限为「允许」时可用。</p>
+            <div class="perm-gate" id="filesGate">未连接会话</div>
+            <div class="dropzone" id="dropzone">
+              <div class="big">⇅</div>
+              <div>拖拽文件到此处</div>
+              <div class="muted small">原型占位：不实际上传，仅演示入口与权限门禁</div>
+            </div>
+            <ul class="file-list" id="fileList"></ul>
+          </div>
+        </section>
+
+        <!-- 设置 -->
+        <section class="view" id="view-settings">
+          <div class="grid-2">
+            <div class="card">
+              <h2>默认画质</h2>
+              <div class="segmented" data-group="quality-default">
+                <button data-value="auto" class="active">自动</button>
+                <button data-value="clear">清晰</button>
+                <button data-value="smooth">流畅</button>
+              </div>
+              <p class="muted small">免费档默认 1080P/30，画质上限受套餐约束。</p>
+            </div>
+
+            <div class="card">
+              <h2>采集后端</h2>
+              <div class="kv" id="captureInfo"><span class="muted">加载中…</span></div>
+              <p class="muted small" id="permissionHint" hidden></p>
+            </div>
+
+            <div class="card">
+              <h2>安全</h2>
+              <ul class="check-list">
+                <li><span class="ok">✓</span> 设备身份 Ed25519 · 设备指纹展示</li>
+                <li><span class="ok">✓</span> 会话密钥 X25519 ECDH + HKDF-SHA256</li>
+                <li><span class="ok">✓</span> 帧加密 AES-256-GCM</li>
+                <li><span class="ok">✓</span> 审计哈希链（prev_hash 防篡改）</li>
+                <li><span class="ok">✓</span> 临时密码 6 位 · 连续 5 次失败锁定 5 分钟</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h2>关于</h2>
+              <p class="muted small">
+                轻联 LiteLink · 桌面客户端。<br />
+                视频面为真实屏幕采集 + JPEG 软编（原型），用于验证"采集 → 编码 →
+                ICE 选路 → 画质自适应"整条链路；正式版将替换为 DXGI/ScreenCaptureKit
+                零拷贝采集与 NVENC/VideoToolbox 硬编，并接入真实 QUIC 数据面。
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "轻联 LiteLink 桌面端默认能力（核心 IPC + 事件）",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

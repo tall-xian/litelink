@@ -1,0 +1,11 @@
+[package]
+name = "lited-media"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lited-protocol.workspace = true
+serde.workspace = true
+rand.workspace = true
+thiserror.workspace = true
+image.workspace = true

@@ -1,0 +1,27 @@
+[package]
+name = "lited-sessiond"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "sessiond"
+path = "src/main.rs"
+
+[dependencies]
+lited-protocol.workspace = true
+lited-security.workspace = true
+lited-transport.workspace = true
+lited-media.workspace = true
+lited-core.workspace = true
+lited-signaling.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+rand.workspace = true
+base64.workspace = true
+tokio.workspace = true
+axum.workspace = true
+futures-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+image.workspace = true

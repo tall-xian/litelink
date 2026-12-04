@@ -1,0 +1,14 @@
+{
+  "name": "lited-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "轻联 LiteLink 桌面客户端构建脚本入口",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icon": "tauri icon ../icon-source.png"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}

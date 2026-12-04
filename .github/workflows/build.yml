@@ -1,0 +1,60 @@
+name: 构建桌面安装包
+
+# 触发方式：推送到主干分支，或在 Actions 页面手动点击运行
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: 构建 ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows
+          - os: macos-latest
+            label: macOS
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 安装 Rust 工具链
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 缓存 Rust 构建产物
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: prototype
+
+      - name: 安装前端依赖（Tauri CLI）
+        working-directory: prototype/apps/lited-desktop
+        run: npm install
+
+      - name: 打包
+        working-directory: prototype/apps/lited-desktop
+        run: npx tauri build
+
+      - name: 上传安装包（Windows）
+        if: matrix.label == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiteLink-Windows
+          path: |
+            prototype/target/release/bundle/msi/*.msi
+            prototype/target/release/bundle/nsis/*.exe
+
+      - name: 上传安装包（macOS）
+        if: matrix.label == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiteLink-macOS
+          path: prototype/target/release/bundle/dmg/*.dmg

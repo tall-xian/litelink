@@ -1,0 +1,10 @@
+[package]
+name = "lited-transport"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lited-protocol.workspace = true
+serde.workspace = true
+rand.workspace = true
+thiserror.workspace = true

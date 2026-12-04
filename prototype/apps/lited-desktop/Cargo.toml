@@ -1,0 +1,27 @@
+[package]
+name = "lited-desktop"
+version.workspace = true
+edition.workspace = true
+description = "轻联 LiteLink 桌面客户端（Windows / macOS）"
+
+[[bin]]
+name = "lited-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+lited-protocol.workspace = true
+lited-security.workspace = true
+lited-transport.workspace = true
+lited-media.workspace = true
+lited-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+image.workspace = true
+base64.workspace = true
+# wgc：Windows 上启用 Windows Graphics Capture（DXGI 加速）采集路径，
+# 未启用时 xcap 回退 GDI BitBlt；该 feature 仅在 Windows 目标生效，macOS 无影响。
+xcap = { version = "0.9", features = ["wgc"] }
