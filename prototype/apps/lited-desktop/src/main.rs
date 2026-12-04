@@ -28,9 +28,8 @@ use lited_protocol::message::{ClientCommand, DeviceInfo, ServerEvent};
 use lited_protocol::quality::{Plan, QualityMode};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
-use xcap::Monitor;
 
-use crate::capture::MonitorInfo;
+use crate::capture::{MonitorHandle, MonitorInfo};
 
 /// 会话事件流（承载 [`ServerEvent`]）。
 const EVENT_SESSION: &str = "lited-session";
@@ -97,7 +96,7 @@ fn spawn_session(
     app: AppHandle,
     host: Arc<Mutex<HostInfo>>,
     mut device: DemoDevice,
-    monitor: Option<Monitor>,
+    monitor: Option<MonitorHandle>,
     rx: Receiver<UiMsg>,
 ) {
     thread::spawn(move || {
@@ -142,7 +141,7 @@ fn spawn_session(
 fn apply_command(
     fabric: &mut Option<SessionFabric>,
     device: &DemoDevice,
-    monitor: &Option<Monitor>,
+    monitor: &Option<MonitorHandle>,
     mode: &mut QualityMode,
     cmd: ClientCommand,
     now: u64,
@@ -217,18 +216,20 @@ fn main() {
 
             // 1. 选择采集源：优先真实屏幕采集，失败则降级为合成桌面。
             let monitors = capture::list_monitors();
-            let primary = capture::pick_primary(&monitors);
             let monitor_infos: Vec<MonitorInfo> = monitors.iter().map(capture::describe).collect();
+            // 跨线程只传 `MonitorHandle`（Windows 上裸 `Monitor` 非 Send）。
+            let primary = capture::pick_primary(&monitors).map(MonitorHandle);
 
-            let (cap_w, cap_h, backend) = match &primary {
-                Some(m) => {
-                    let info = capture::describe(m);
-                    (
-                        info.width.max(1),
-                        info.height.max(1),
-                        format!("真实屏幕采集 · {}", info.name),
-                    )
-                }
+            let (cap_w, cap_h, backend) = match monitor_infos
+                .iter()
+                .find(|m| m.is_primary)
+                .or_else(|| monitor_infos.first())
+            {
+                Some(info) => (
+                    info.width.max(1),
+                    info.height.max(1),
+                    format!("真实屏幕采集 · {}", info.name),
+                ),
                 None => (
                     1920,
                     1080,

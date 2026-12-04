@@ -75,8 +75,8 @@ pub fn describe(monitor: &Monitor) -> MonitorInfo {
 ///
 /// 画质切换时 [`lited_core::fabric::SessionFabric`] 会重新调用本工厂，
 /// 分辨率随之更新。
-pub fn screen_factory(monitor: Monitor) -> SourceFactory {
-    let handle = Arc::new(MonitorHandle(monitor));
+pub fn screen_factory(handle: MonitorHandle) -> SourceFactory {
+    let handle = Arc::new(handle);
     Box::new(move |profile: &QualityProfile, _at_ms: u64| -> Box<dyn FrameSource + Send> {
         Box::new(ScreenCaptureSource::new(handle.clone(), *profile))
     })

@@ -11,6 +11,9 @@
 .DS_Store
 未命名*.txt
 
+# ---- 本地 gh 登录凭据（不入库）----
+/.ghconfig/
+
 # ---- IDE / AI 工具 ----
 .trae/
 .codebuddy/
