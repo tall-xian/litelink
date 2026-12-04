@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "轻联 LiteLink",
+  "productName": "LiteLink",
   "version": "0.1.0",
   "identifier": "com.lited.litelink",
   "build": {
